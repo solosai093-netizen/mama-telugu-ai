@@ -10,15 +10,15 @@ export default async function handler(req, res) {
 
   try {
     const response = await fetch(
-      `https://googleapis.com{apiKey}`,
+      `https://googleapis.com{encodeURIComponent(apiKey)}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          systemInstruction: {
+          system_instruction: {
             parts: [{ text: "You are a friendly Telugu AI assistant. Reply in simple Telugu/Tenglish like a close friend calling user mama, keep answers short." }]
           },
-          contents: [{ role: "user", parts: [{ text: message }] }]
+          contents: [{ parts: [{ text: message }] }]
         })
       }
     );
@@ -37,6 +37,6 @@ export default async function handler(req, res) {
     const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "No reply from AI";
     res.status(200).json({ reply });
   } catch (err) {
-    res.status(200).json({ reply: "Server Error: " + err.message });
+    res.status(200).json({ reply: "Server Error: " + err.message + " | " + (err.cause?.message || "") });
   }
 }
