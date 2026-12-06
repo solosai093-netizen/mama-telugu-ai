@@ -10,29 +10,33 @@ export default async function handler(req, res) {
 
   try {
     const response = await fetch(
-      "https://googleapis.com",
+      `https://googleapis.com{apiKey}`,
       {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          system_instruction: {
+          systemInstruction: {
             parts: [{ text: "You are a friendly Telugu AI assistant. Reply in simple Telugu/Tenglish like a close friend calling user mama, keep answers short." }]
           },
-          contents: [{ parts: [{ text: message }] }]
+          contents: [{ role: "user", parts: [{ text: message }] }]
         })
       }
     );
 
-    const data = await response.json();
+    const textRes = await response.text();
+    let data;
+    try {
+      data = JSON.parse(textRes);
+    } catch {
+      return res.status(200).json({ reply: "Raw Response: " + textRes.slice(0, 120) });
+    }
+
     if (data.error) {
       return res.status(200).json({ reply: "API Error: " + data.error.message });
     }
     const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "No reply from AI";
     res.status(200).json({ reply });
   } catch (err) {
-    res.status(200).json({ reply: "Server Error: " + err.message + " | " + (err.cause?.message || "") });
+    res.status(200).json({ reply: "Server Error: " + err.message });
   }
 }
